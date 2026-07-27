@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jiang Zichen — Mechanistic Interpretability &amp; Agent Systems</title>
+<meta name="description" content="Jiang Zichen — CS &amp; Mathematics at NUS. Research on mechanistic interpretability of in-context learning and multi-agent LLM systems.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0B0D12;
+    --bg-panel: #12151D;
+    --bg-panel-2: #161A24;
+    --text: #EDEAE3;
+    --text-dim: #8D94A1;
+    --text-faint: #565D6B;
+    --signal: #5B9DFF;
+    --signal-dim: rgba(91,157,255,0.15);
+    --amber: #E8A33D;
+    --line: #232833;
+    --serif: 'Fraunces', serif;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --maxw: 860px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a{ color: inherit; }
+  ::selection{ background: var(--signal-dim); color: var(--text); }
+
+  :focus-visible{
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .wrap{ max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(11,13,18,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner{
+    max-width: var(--maxw); margin:0 auto; padding: 16px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .nav-mark{
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em;
+    color: var(--text); text-decoration:none; font-weight:600;
+  }
+  .nav-mark span{ color: var(--amber); }
+  nav.links{ display:flex; gap: 28px; list-style:none; margin:0; padding:0; }
+  nav.links a{
+    font-family: var(--mono); font-size: 12.5px; text-decoration:none;
+    color: var(--text-dim); letter-spacing: 0.04em; text-transform: uppercase;
+    padding-bottom: 4px; border-bottom: 1px solid transparent;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  nav.links a:hover{ color: var(--text); }
+  nav.links a.active{ color: var(--signal); border-color: var(--signal); }
+
+  .burger{ display:none; background:none; border:none; color:var(--text); cursor:pointer; padding:8px; }
+  .burger svg{ width:20px; height:20px; }
+
+  @media (max-width: 680px){
+    nav.links{
+      position: fixed; inset: 57px 0 0 0; background: var(--bg);
+      flex-direction: column; padding: 32px 28px; gap: 22px;
+      transform: translateY(-8px); opacity:0; pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    nav.links.open{ opacity:1; transform: translateY(0); pointer-events:auto; }
+    nav.links a{ font-size: 15px; }
+    .burger{ display:block; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding: 76px 0 40px; }
+  .eyebrow{
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--amber); margin: 0 0 18px;
+  }
+  h1.headline{
+    font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.16; margin: 0 0 22px; max-width: 15ch; letter-spacing: -0.01em;
+  }
+  h1.headline em{ font-style: italic; font-weight: 500; color: var(--signal); }
+  .subhead{
+    color: var(--text-dim); font-size: 16.5px; max-width: 56ch; margin: 0 0 30px;
+  }
+  .contact-row{ display:flex; flex-wrap:wrap; gap: 10px 22px; align-items:center; margin-bottom: 48px; }
+  .contact-row a, .contact-row span{
+    font-family: var(--mono); font-size: 13px; color: var(--text-dim);
+    text-decoration:none; display:flex; align-items:center; gap:7px;
+  }
+  .contact-row a:hover{ color: var(--signal); }
+  .dot{ width:6px; height:6px; border-radius:50%; background: var(--amber); display:inline-block; }
+
+  /* ---------- CHART SIGNATURE ---------- */
+  .chart-card{
+    border: 1px solid var(--line); background: var(--bg-panel);
+    border-radius: 6px; padding: 28px 26px 20px;
+  }
+  .chart-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 6px; flex-wrap: wrap; gap:6px; }
+  .chart-title{ font-family: var(--mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.04em; }
+  .chart-fit{ font-family: var(--mono); font-size: 11.5px; color: var(--text-faint); }
+  svg.curve{ width: 100%; height: auto; display:block; margin-top: 6px; }
+  .curve-path{
+    fill:none; stroke: var(--signal); stroke-width: 2.25; stroke-linecap: round;
+    stroke-dasharray: 900; stroke-dashoffset: 900;
+    animation: draw 1.6s ease forwards 0.2s;
+  }
+  @keyframes draw{ to{ stroke-dashoffset: 0; } }
+  .axis-line{ stroke: var(--line); stroke-width: 1; }
+  .tick-label{ font-family: var(--mono); font-size: 10px; fill: var(--text-faint); }
+  .mark-dot{ fill: var(--amber); }
+  .mark-label{ font-family: var(--mono); font-size: 10.5px; fill: var(--amber); }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding: 56px 0; border-top: 1px solid var(--line); }
+  section.reveal{ opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  section.reveal.in-view{ opacity:1; transform: translateY(0); }
+
+  .section-head{ margin-bottom: 30px; }
+  .section-eyebrow{
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-faint); margin: 0 0 8px;
+  }
+  h2.section-title{
+    font-family: var(--serif); font-weight: 600; font-size: 26px; margin: 0; color: var(--text);
+  }
+
+  /* entries */
+  .entry{ margin-bottom: 30px; }
+  .entry:last-child{ margin-bottom: 0; }
+  .entry-top{ display:flex; justify-content:space-between; align-items:baseline; gap: 16px; flex-wrap:wrap; margin-bottom: 4px; }
+  .entry-org{ font-weight: 600; font-size: 16px; color: var(--text); }
+  .entry-role{ color: var(--text-dim); font-size: 14.5px; }
+  .entry-date{ font-family: var(--mono); font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+  .entry-sub{ font-size: 13.5px; color: var(--amber); font-family: var(--mono); margin-bottom: 10px; }
+  ul.bullets{ margin: 8px 0 0; padding-left: 18px; color: var(--text-dim); font-size: 15px; }
+  ul.bullets li{ margin-bottom: 8px; }
+  ul.bullets li::marker{ color: var(--signal); }
+
+  /* research cards */
+  .research-grid{ display:grid; grid-template-columns: 1fr; gap: 18px; }
+  .paper{
+    border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px;
+    background: var(--bg-panel);
+  }
+  .paper-status{
+    display:inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 3px; margin-bottom: 12px;
+  }
+  .status-published{ color: var(--signal); background: var(--signal-dim); }
+  .status-progress{ color: var(--amber); background: rgba(232,163,61,0.13); }
+  .paper h3{ font-family: var(--serif); font-weight:600; font-size: 18px; margin: 0 0 8px; }
+  .paper p{ color: var(--text-dim); font-size: 14.5px; margin: 0; }
+  .paper .venue{ font-family: var(--mono); font-size: 12px; color: var(--text-faint); margin-top: 10px; }
+
+  /* project */
+  .stack-row{ display:flex; flex-wrap:wrap; gap:8px; margin: 12px 0 18px; }
+  .chip{
+    font-family: var(--mono); font-size: 11.5px; color: var(--text-dim);
+    border: 1px solid var(--line); padding: 4px 9px; border-radius: 4px;
+  }
+  .subfeature{ margin-top: 18px; }
+  .subfeature h4{ font-family: var(--mono); font-size: 13px; color: var(--signal); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .subfeature p{ margin: 0; color: var(--text-dim); font-size: 14.5px; }
+
+  /* skills */
+  .skills-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 24px; }
+  .skill-group h4{ font-family: var(--mono); font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 12px; }
+  .skill-group .chip{ margin: 0 6px 6px 0; display:inline-block; }
+
+  /* education */
+  .edu-item{ margin-bottom: 26px; }
+  .edu-item:last-child{ margin-bottom: 0; }
+
+  /* contact / footer */
+  .contact-card{
+    border: 1px solid var(--line); background: var(--bg-panel);
+    border-radius: 6px; padding: 34px; text-align:center;
+  }
+  .contact-card h2{ font-family: var(--serif); font-weight:600; font-size: 24px; margin: 0 0 10px; }
+  .contact-card p{ color: var(--text-dim); margin: 0 0 22px; font-size: 15px; }
+  .btn-row{ display:flex; gap: 12px; justify-content:center; flex-wrap:wrap; }
+  .btn{
+    font-family: var(--mono); font-size: 13px; text-decoration:none; padding: 11px 20px;
+    border-radius: 5px; letter-spacing: 0.02em; transition: transform .15s ease, background .2s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{ background: var(--signal); color: #0B0D12; font-weight:600; }
+  .btn-primary:hover{ transform: translateY(-1px); background:#77ACFF; }
+  .btn-secondary{ border: 1px solid var(--line); color: var(--text-dim); }
+  .btn-secondary:hover{ color: var(--text); border-color: var(--text-faint); }
+
+  footer{ padding: 30px 0 50px; }
+  .footer-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    font-family: var(--mono); font-size: 12px; color: var(--text-faint);
+  }
+  footer a{ color: var(--text-faint); text-decoration: underline; text-decoration-color: var(--line); }
+  footer a:hover{ color: var(--signal); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="nav-mark" href="#top">JIANG ZICHEN<span>.</span></a>
+    <nav class="links" id="navLinks">
+      <a href="#education">Education</a>
+      <a href="#experience">Experience</a>
+      <a href="#research">Research</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="burger" id="burgerBtn" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Computer Science &amp; Mathematics · National University of Singapore</p>
+      <div class="contact-row">
+        <a href="mailto:e1481842@u.nus.edu"><span class="dot"></span>e1481842@u.nus.edu</a>
+        <span><span class="dot" style="background:var(--signal)"></span>Singapore</span>
+        <a href="https://github.com/hui-x1ng" target="_blank" rel="noopener"><span class="dot" style="background:var(--signal)"></span>GitHub</a>
+        <a href="resume.pdf" target="_blank" rel="noopener"><span class="dot" style="background:var(--signal)"></span>Résumé (PDF)</a>
+      </div>
+
+    </section>
+
+    <section id="education" class="reveal">
+      <div class="section-head">
+        <p class="section-eyebrow">Education</p>
+        <h2 class="section-title">Where this started</h2>
+      </div>
+
+      <div class="edu-item">
+        <div class="entry-top">
+          <span class="entry-org">National University of Singapore</span>
+          <span class="entry-date">Aug 2024 — Present</span>
+        </div>
+        <div class="entry-role">B.Comp. (Hons.) in Computer Science, Second Major in Mathematics</div>
+        <ul class="bullets">
+          <li>MOE Singapore Government Scholarship; Dean's List.</li>
+        </ul>
+      </div>
+
+      <div class="edu-item">
+        <div class="entry-top">
+          <span class="entry-org">Shanghai Jiao Tong University</span>
+          <span class="entry-date">Aug 2023 — Jun 2024</span>
+        </div>
+        <div class="entry-role">Clinical Medicine (M.D.–Ph.D. Track)</div>
+        <ul class="bullets">
+          <li>Received First Prize in interdisciplinary medical-engineering research; transferred to NUS to pursue Computer Science.</li>
+          <li>COMAP Mathematical Contest in Modeling (MCM): Meritorious Winner (M Award); proficient in LaTeX and MATLAB.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="experience" class="reveal">
+      <div class="section-head">
+        <p class="section-eyebrow">Experience</p>
+        <h2 class="section-title">What I've worked on</h2>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-org">Research Assistant · National University of Singapore</span>
+          <span class="entry-date">Jan 2025 — Present</span>
+        </div>
+        <ul class="bullets">
+          <li><strong>Mechanistic Interpretability of In-Context Learning</strong> — led interpretability research on ICL using TransformerLens with the Qwen2.5 model series; tracked the internal evolution of few-shot representations via residual stream norms and direction cosine similarity; proposed and validated a representational saturation hypothesis across multiple NLP benchmarks. Targeting EMNLP 2026 as first author.</li>
+          <li><strong>LLM Multi-Agent Communication Efficiency</strong> — first to introduce the "communication tax" concept to quantify inter-agent communication overhead; led experiment design and execution; benchmarked MetaGPT, CAMEL, and AgentVerse across topologies and analyzed information degradation during message passing. Published at ICML 2025 Workshop.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-org">Software Engineer · Source Academy, NUS</span>
+          <span class="entry-date">Jan 2025 — Aug 2025</span>
+        </div>
+        <ul class="bullets">
+          <li>Contributed to the official NUS open-source teaching platform Source Academy; refactored navigation bar layout and interaction logic, completed responsive adaptation and a visual system overhaul, and resolved multiple legacy bugs.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-org">Research Assistant · Shanghai Jiao Tong University</span>
+          <span class="entry-date">Sep 2023 — Jul 2024</span>
+        </div>
+        <ul class="bullets">
+          <li>Designed and trained a CNN pipeline in PyTorch for facial contour segmentation, landmark extraction, and aesthetic scoring; training data annotated by professional plastic surgeons; model deployed for clinical pre-operative decision support.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="research" class="reveal">
+      <div class="section-head">
+        <p class="section-eyebrow">Research</p>
+        <h2 class="section-title">Papers</h2>
+      </div>
+      <div class="research-grid">
+        <div class="paper">
+          <span class="paper-status status-progress">In progress</span>
+          <h3>Representational Saturation in Few-Shot In-Context Learning</h3>
+          <p>Tracks how residual stream norms and direction cosine similarity evolve as demonstrations are added, proposing and validating a saturation hypothesis across multiple NLP benchmarks using TransformerLens on the Qwen2.5 model series.</p>
+          <div class="venue">Targeting EMNLP 2026 · First author</div>
+        </div>
+        <div class="paper">
+          <span class="paper-status status-published">Published</span>
+          <h3>The Communication Tax of Multi-Agent LLM Systems</h3>
+          <p>Introduces "communication tax" to quantify inter-agent communication overhead; benchmarks MetaGPT, CAMEL, and AgentVerse across topologies and analyzes information degradation during message passing.</p>
+          <div class="venue">ICML 2025 Workshop</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="reveal">
+      <div class="section-head">
+        <p class="section-eyebrow">Projects</p>
+        <h2 class="section-title">PetAgent</h2>
+      </div>
+
+      <div class="entry">
+        <div class="entry-top">
+          <span class="entry-org">AI Desktop Pet Application — NUS Orbital 2025</span>
+          <span class="entry-date">Jan 2026</span>
+        </div>
+        <div class="stack-row">
+          <span class="chip">Electron</span>
+          <span class="chip">Node.js</span>
+          <span class="chip">PostgreSQL</span>
+          <span class="chip">pgvector</span>
+          <span class="chip">Qwen API</span>
+          <span class="chip">MCP Protocol</span>
+          <span class="chip">JWT</span>
+        </div>
+        <p style="color:var(--text-dim); font-size:15px; margin:0 0 6px;">An AI-driven desktop pet built independently in Electron, using the owner's real pet photos as assets for a state-aware animation system, with Agent-core techniques — RAG, ReAct tool-calling, and Reflection self-optimization — driving the full cycle from system design to release.</p>
+
+        <div class="subfeature">
+          <h4>ReAct Engine</h4>
+          <p>A complete Thought → Action → Observation reasoning loop with autonomous tool scheduling (web search, calendar, file I/O), plus a Reflection scoring layer that auto-triggers re-reasoning on low-confidence outputs.</p>
+        </div>
+        <div class="subfeature">
+          <h4>RAG Knowledge Base</h4>
+          <p>A vector storage layer on pgvector supporting semantic chunking, embedding generation, and cosine-similarity retrieval over user-uploaded documents, dynamically injected into prompts for personalized, knowledge-augmented conversation.</p>
+        </div>
+        <div class="subfeature">
+          <h4>Agent Skills</h4>
+          <p>Multi-personality profiles defined via JSON config, each encapsulating an independent system prompt, tool whitelist, and knowledge-base binding — with zero-downtime hot-switching at runtime.</p>
+        </div>
+        <div class="subfeature">
+          <h4>MCP Integration</h4>
+          <p>Model Context Protocol dispatches custom local tools and third-party MCP servers (Google Calendar, Gmail) transparently within the ReAct loop, enabling seamless tooling expansion.</p>
+        </div>
+        <div class="subfeature">
+          <h4>System Engineering</h4>
+          <p>PostgreSQL manages user authentication (JWT + bcrypt), the achievement system, conversation history, and reminders.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="reveal">
+      <div class="section-head">
+        <p class="section-eyebrow">Skills</p>
+        <h2 class="section-title">Tools &amp; methods</h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-group">
+          <h4>Research &amp; ML</h4>
+          <span class="chip">PyTorch</span>
+          <span class="chip">TransformerLens</span>
+          <span class="chip">Qwen2.5</span>
+          <span class="chip">Mechanistic Interpretability</span>
+          <span class="chip">Activation Patching</span>
+        </div>
+        <div class="skill-group">
+          <h4>Agent Systems</h4>
+          <span class="chip">ReAct</span>
+          <span class="chip">RAG</span>
+          <span class="chip">MCP Protocol</span>
+          <span class="chip">Reflection</span>
+        </div>
+        <div class="skill-group">
+          <h4>Systems &amp; Full-Stack</h4>
+          <span class="chip">Electron</span>
+          <span class="chip">Node.js</span>
+          <span class="chip">PostgreSQL</span>
+          <span class="chip">pgvector</span>
+          <span class="chip">JWT / bcrypt</span>
+        </div>
+        <div class="skill-group">
+          <h4>Math &amp; Tools</h4>
+          <span class="chip">LaTeX</span>
+          <span class="chip">MATLAB</span>
+          <span class="chip">Mathematical Modeling</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="reveal">
+      <div class="contact-card">
+        <h2>Let's talk</h2>
+        <p>Open to research collaborations, PhD conversations, and interesting problems.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="mailto:e1481842@u.nus.edu">Email me</a>
+          <a class="btn btn-secondary" href="resume.pdf" target="_blank" rel="noopener">Download résumé</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <span>© 2026 Jiang Zichen · Singapore</span>
+    <span>Built with HTML/CSS/JS · <a href="https://github.com/hui-x1ng/hui-x1ng.github.io" target="_blank" rel="noopener">source on GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  // mobile nav toggle
+  const burger = document.getElementById('burgerBtn');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    burger.setAttribute('aria-expanded', isOpen);
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+  }));
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  // scroll spy
+  const sections = document.querySelectorAll('main section[id]');
+  const navAnchors = document.querySelectorAll('nav.links a');
+  const spyObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const id = entry.target.getAttribute('id');
+      const link = document.querySelector(`nav.links a[href="#${id}"]`);
+      if (!link) return;
+      if (entry.isIntersecting) {
+        navAnchors.forEach(a => a.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+  sections.forEach(s => spyObserver.observe(s));
+</script>
+
+</body>
+</html>
